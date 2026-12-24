@@ -1,0 +1,30 @@
+# Node.js
+node_modules/
+dist/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Aider
+.aider*
+
+# Escaneos privados
+backend/scans/
+
+# Backups y logs
+*.bak
+*.backup.*
+*.log
+*backup*
+
+# IDE
+.vscode/
+.idea/
