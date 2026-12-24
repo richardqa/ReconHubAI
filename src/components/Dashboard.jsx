@@ -1,3 +1,4 @@
+import { apiFetch, DEMO_MODE } from '../services/api';
 
 import React, { useEffect, useState } from 'react';
 import Sidebar from './Sidebar';
@@ -7,7 +8,7 @@ import AssetsTable from './AssetsTable';
 import RecentScans from './RecentScans';
 import VulnerabilitiesPanel from './VulnerabilitiesPanel';
 
-const API_URL = 'http://127.0.0.1:8000';
+
 
 function Dashboard() {
   const [assets, setAssets] = useState([]);
@@ -31,7 +32,7 @@ function Dashboard() {
   useEffect(() => {
     const fetchScans = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/scans`);
+        const response = await apiFetch(`/api/scans`);
 
         if (!response.ok) {
           throw new Error(`Error HTTP: ${response.status}`);
@@ -64,8 +65,8 @@ function Dashboard() {
           ? `?scan_id=${encodeURIComponent(selectedScanId)}`
           : '';
 
-        const response = await fetch(
-          `${API_URL}/api/assets${query}`
+        const response = await apiFetch(
+          `/api/assets${query}`
         );
 
         if (!response.ok) {
@@ -110,8 +111,8 @@ function Dashboard() {
           ? `?scan_id=${encodeURIComponent(selectedScanId)}`
           : '';
 
-        const response = await fetch(
-          `${API_URL}/api/vulnerabilities/${targetIp}${query}`
+        const response = await apiFetch(
+          `/api/vulnerabilities/${targetIp}${query}`
         );
 
         if (!response.ok) {
@@ -139,7 +140,7 @@ function Dashboard() {
     setScanActionError('');
   
     try {
-      const response = await fetch(`${API_URL}/api/scan`, {
+      const response = await apiFetch(`/api/scan`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -156,7 +157,7 @@ function Dashboard() {
       }
   
       // Actualizar historial de escaneos.
-      const scansResponse = await fetch(`${API_URL}/api/scans`);
+      const scansResponse = await apiFetch(`/api/scans`);
   
       if (!scansResponse.ok) {
         throw new Error('El escaneo terminó, pero no se pudo actualizar el historial.');
@@ -194,6 +195,20 @@ function Dashboard() {
         <div className="content">
           <h2>Security Overview</h2>
 
+          {DEMO_MODE && (
+            <div style={{
+              padding: '14px',
+              marginBottom: '20px',
+              border: '1px solid #38bdf8',
+              borderRadius: '8px',
+              color: '#38bdf8',
+              background: '#0b1220'
+            }}>
+              <strong>DEMO MODE</strong>
+              {' — '}Simulated data. No real scans or AI requests.
+            </div>
+          )}
+
           {/* Selector de escaneo */}
           <section className="panel">
             <h2>Scan Selection</h2>
@@ -225,7 +240,7 @@ function Dashboard() {
 
               {scans.map((scan) => (
                 <option key={scan.scan_id} value={scan.scan_id}>
-                  Live Scan | {scan.ip} | {scan.started_at}
+                  {DEMO_MODE ? 'Demo Scan' : 'Live Scan'} | {scan.ip} | {scan.started_at}
                 </option>
               ))}
             </select>
@@ -242,7 +257,7 @@ function Dashboard() {
                 value={newScanIp}
                 onChange={(event) => setNewScanIp(event.target.value)}
                 placeholder="Target IP address"
-                disabled={scanSubmitting}
+                disabled={DEMO_MODE || scanSubmitting}
                 style={{
                   padding: '10px',
                   borderRadius: '6px',
@@ -255,9 +270,9 @@ function Dashboard() {
 
               <button
                 onClick={handleStartScan}
-                disabled={scanSubmitting || !newScanIp.trim()}
+                disabled={DEMO_MODE || scanSubmitting || !newScanIp.trim()}
               >
-                {scanSubmitting ? 'Scanning...' : 'Start Nmap Scan'}
+                {DEMO_MODE ? 'Live Scan Disabled' : (scanSubmitting ? 'Scanning...' : 'Start Nmap Scan')}
               </button>
 
               {scanActionError && (
@@ -267,7 +282,7 @@ function Dashboard() {
 	    <p>
               Selected source:{' '}
               <strong>
-                {selectedScanId ? 'Live Scan' : 'Historical Scan'}
+                {DEMO_MODE ? 'Simulated Scan' : (selectedScanId ? 'Live Scan' : 'Historical Scan')}
               </strong>
             </p>
           </section>
@@ -324,6 +339,7 @@ function Dashboard() {
           </section>
 
           <VulnerabilitiesPanel
+            key={selectedScanId || 'historical'}
             data={vulnerabilityData}
             loading={vulnerabilityLoading}
             error={vulnerabilityError}

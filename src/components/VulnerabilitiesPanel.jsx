@@ -1,3 +1,4 @@
+import { apiFetch, DEMO_MODE } from '../services/api';
 
 import React, { useState } from 'react';
 
@@ -35,8 +36,8 @@ function VulnerabilitiesPanel({ data, loading, error, scanId }) {
         ? `?scan_id=${encodeURIComponent(scanId)}`
         : '';
       
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/mitigate/${data.ip}/${cveId}${scanQuery}`,
+      const response = await apiFetch(
+        `/api/mitigate/${data.ip}/${cveId}${scanQuery}`,
         { method: 'POST' }
       );	    
 	    
@@ -144,7 +145,7 @@ function VulnerabilitiesPanel({ data, loading, error, scanId }) {
 
       <div className="statistics-container">
         <div className="statistics-card">
-          <h3>Total CVEs</h3>
+          <h3>{DEMO_MODE ? 'Demo Findings' : 'Total CVEs'}</h3>
           <p>{data.total_cves ?? vulnerabilities.length}</p>
         </div>
 
@@ -267,7 +268,7 @@ function VulnerabilitiesPanel({ data, loading, error, scanId }) {
         <table className="assets-table">
           <thead>
             <tr>
-              <th>CVE</th>
+              <th>{DEMO_MODE ? 'Finding ID' : 'CVE'}</th>
               <th>CVSS</th>
               <th>Severity</th>
               <th>Applicability</th>
@@ -287,7 +288,7 @@ function VulnerabilitiesPanel({ data, loading, error, scanId }) {
                 <tr key={vulnerability.cve_id}>
                   <td>
                     <a
-                      href={`https://nvd.nist.gov/vuln/detail/${vulnerability.cve_id}`}
+                      href={DEMO_MODE ? undefined : `https://nvd.nist.gov/vuln/detail/${vulnerability.cve_id}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -416,7 +417,7 @@ function VulnerabilitiesPanel({ data, loading, error, scanId }) {
                           >
                             {mitigationLoading[vulnerability.cve_id]
                               ? 'Generating with Mistral...'
-                              : 'Generate Mitigation'}
+                              : (DEMO_MODE ? 'View Mitigation Example' : 'Generate Mitigation')}
                           </button>
 
                           {mitigationErrors[vulnerability.cve_id] && (

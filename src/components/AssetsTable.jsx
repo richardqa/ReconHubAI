@@ -1,3 +1,4 @@
+import { apiFetch, DEMO_MODE } from '../services/api';
 
 import React, { useEffect, useState } from 'react';
 function AssetsTable({ assets = [], scanId = null }) {	
@@ -35,8 +36,8 @@ function AssetsTable({ assets = [], scanId = null }) {
         ? `?scan_id=${encodeURIComponent(scanId)}`
         : '';
   
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/analyze/${selectedAsset.ip}${scanQuery}`,
+      const response = await apiFetch(
+        `/api/analyze/${selectedAsset.ip}${scanQuery}`,
         { method: 'POST' }
       );
   
@@ -172,11 +173,13 @@ function AssetsTable({ assets = [], scanId = null }) {
               onClick={handleAnalyze}
               disabled={analyzing}
             >
-              {analyzing ? 'Analizando con Mistral...' : 'Analyze with AI'}
+              {DEMO_MODE
+                ? 'View AI Analysis Example'
+                : (analyzing ? 'Analizando con Mistral...' : 'Analyze with AI')}
             </button>
           
             {analyzing && (
-              <p> Mistral está analizando los servicios detectados. Espera...</p>
+              <p> {DEMO_MODE ? 'Cargando ejemplo...' : 'Mistral está analizando los servicios detectados. Espera...'}</p>
             )}
           
             {aiAnalysis && (
